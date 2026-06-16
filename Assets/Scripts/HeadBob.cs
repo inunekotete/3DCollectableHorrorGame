@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class HeadBob : MonoBehaviour
 {
+
+    public PlayerController playerController;
+
     public float bobSpeed = 8f;
     public float bobAmount = 0.05f;
 
@@ -10,6 +13,8 @@ public class HeadBob : MonoBehaviour
     void Start()
     {
         startPos = transform.localPosition;
+        playerController = GetComponentInParent<PlayerController>(); //自動読み取り
+
     }
 
     void Update()
@@ -17,13 +22,21 @@ public class HeadBob : MonoBehaviour
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
 
+        float currentBobSpeed = bobSpeed; //揺れの早さ
+        float currentBobAmount = bobAmount; //揺れ幅
+        if(playerController.IsRunning) //playerが走っていればそれに応じた揺れにする
+        {
+            currentBobSpeed = bobSpeed * 1.8f;
+            currentBobAmount = bobAmount * 1.5f;
+        }
+
         bool isMoving = h != 0 || v != 0;
 
         if (isMoving)
         {
             float yOffset =
-                Mathf.Sin(Time.time * bobSpeed)
-                * bobAmount;
+                Mathf.Sin(Time.time * currentBobSpeed)
+                * currentBobAmount;
 
             transform.localPosition =
                 startPos +

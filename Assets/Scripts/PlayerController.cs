@@ -8,10 +8,12 @@ public class PlayerController : MonoBehaviour
     public float stamina = 100f;
     public float maxStamina = 100f;
 
-    public float staminaDrain;
-    public float staminaRecovery = 100f;
+    public float staminaDrain = 10f;
+    public float staminaRecovery = 10f;
 
     bool canRun = true;
+
+    public bool IsRunning { get; private set;  } //プロパティ(このクラス内でのみ書き込み可能)
 
     Rigidbody rb;
     void Start()
@@ -28,16 +30,17 @@ public class PlayerController : MonoBehaviour
 
         bool isMoving = h != 0 || v != 0;
 
-        staminaDrain = 10;
 
         if (Input.GetKey(KeyCode.LeftShift) && stamina > 0 && isMoving && canRun) //ダッシュと歩き
         {
-                MoveControl(h, v, runSpeed);
+            IsRunning = true;
+            MoveControl(h, v, runSpeed);
             stamina -= staminaDrain * Time.deltaTime;
             Debug.Log("スタミナ:" + stamina);
         }
         else
         {
+            IsRunning = false;
             MoveControl(h, v, walkSpeed);
             if (stamina < maxStamina)
             {

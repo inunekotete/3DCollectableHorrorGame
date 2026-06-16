@@ -3,6 +3,8 @@
 ## player用
 ### PlayerController.cs
 - wasd制御
+- 歩き、ダッシュ
+- スタミナ
 ### PlayerInteract.cs
 - インタラクトの制御(Eキーを押したらアクション　とか)
 - Rayクラス利用 (オブジェクトと接触したかで判定)
