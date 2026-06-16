@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 131717043}
   m_Layer: 0
   m_Name: Wall
-  m_TagString: Untagged
+  m_TagString: Ground
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1003,7 +1003,7 @@ GameObject:
   - component: {fileID: 1405577470}
   m_Layer: 0
   m_Name: Ground
-  m_TagString: Untagged
+  m_TagString: Ground
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1172,6 +1172,9 @@ MonoBehaviour:
   maxStamina: 100
   staminaDrain: 10
   staminaRecovery: 10
+  jumpForce: 5
+  jumpStaminaCost: 20
+  isGrounded: 1
 --- !u!54 &1421749096
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1490,6 +1493,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fb42b5617505be4aaad053122a7a43e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeadBob
+  playerController: {fileID: 1421749095}
   bobSpeed: 8
   bobAmount: 0.05
 --- !u!1 &1901169426

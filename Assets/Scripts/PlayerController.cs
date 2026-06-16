@@ -11,9 +11,14 @@ public class PlayerController : MonoBehaviour
     public float staminaDrain = 10f;
     public float staminaRecovery = 10f;
 
+    public float jumpForce = 5f;
+    public float jumpStaminaCost = 20f;
+
     bool canRun = true;
 
     public bool IsRunning { get; private set;  } //プロパティ(このクラス内でのみ書き込み可能)
+
+    public bool isGrounded = true;
 
     Rigidbody rb;
     void Start()
@@ -21,6 +26,14 @@ public class PlayerController : MonoBehaviour
         rb = GetComponent<Rigidbody>();
 
         Cursor.lockState = CursorLockMode.Locked; //カーソル固定
+    }
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space) && isGrounded && stamina >= jumpStaminaCost)
+        {
+            Jump();
+        }
     }
 
     void FixedUpdate()
@@ -66,10 +79,31 @@ public class PlayerController : MonoBehaviour
 
     }
 
+    //関数定義
+
     void MoveControl(float h, float v, float speed)
     {
         Vector3 move = (transform.forward * v + transform.right * h).normalized; //正規化で斜め移動改善
 
         rb.linearVelocity = new Vector3(move.x * speed, rb.linearVelocity.y, move.z * speed);
+    }
+
+    void Jump()
+    {
+        isGrounded = false;
+        stamina -= jumpStaminaCost;
+
+        rb.AddForce(
+            Vector3.up * jumpForce,
+            ForceMode.Impulse
+        );
+    }
+
+    void OnCollisionEnter(Collision collision) //着地判定
+    {
+        if (collision.gameObject.CompareTag("Ground"))
+        {
+            isGrounded = true;
+        }
     }
 }
