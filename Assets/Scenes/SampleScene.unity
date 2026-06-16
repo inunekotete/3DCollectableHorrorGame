@@ -1166,7 +1166,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f98c0ef2e8f3c70469261fddb551dc11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  moveSpeed: 2
+  walkSpeed: 5
+  runSpeed: 8
+  stamina: 100
+  maxStamina: 100
+  staminaDrain: 10
+  staminaRecovery: 10
 --- !u!54 &1421749096
 Rigidbody:
   m_ObjectHideFlags: 0
