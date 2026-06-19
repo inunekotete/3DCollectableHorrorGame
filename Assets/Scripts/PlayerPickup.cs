@@ -8,6 +8,11 @@ public class PlayerPickup : MonoBehaviour
     [Tooltip("空のGameObjectにRigidbody(IsKinematic=true, Colliderなし)を付けてここに設定")]
     public Rigidbody holdAnchor;
 
+    [Header("holdAnchorの追従のなめらかさ")]
+    [Tooltip("値が大きいほど追従が遅れる(緩やかになる)。小さいほど追従が速い(振り回されやすい)")]
+    public float anchorSmoothTime = 0.06f;
+    private Vector3 anchorVelocity = Vector3.zero;
+
     [Header("ジョイントの強さ調整")]
     public float positionSpring = 1000f;
     public float positionDamper = 100f;
@@ -24,9 +29,21 @@ public class PlayerPickup : MonoBehaviour
 
     void FixedUpdate()
     {
+        // holdPointへ瞬間移動するのではなく、SmoothDampで滑らかに追従させる
+        // これにより視点を急に振っても、holdAnchorが急加速しすぎないようにする
+        Vector3 smoothedPos = Vector3.SmoothDamp(
+            holdAnchor.position,
+            holdPoint.position,
+            ref anchorVelocity,
+            anchorSmoothTime,
+            Mathf.Infinity,
+            Time.fixedDeltaTime
+        );
+
         // holdPointはカメラ回転で毎フレーム動くので、接続先もFixedUpdateで追従させる
-        // Updateだと廟がフレームずれが起きるため計算が不安定になる可能性がある。どんなマシンでも動くようにFixedUpdate:)
-        holdAnchor.MovePosition(holdPoint.position);
+        // Updateだと描画フレームずれが起きるため計算が不安定になる可能性がある。どんなマシンでも動くようにFixedUpdate:)
+        // smoothPosの中身はholdAnchorの位置
+        holdAnchor.MovePosition(smoothedPos);
         holdAnchor.MoveRotation(transform.rotation); // 回転はプレイヤー本体の向きに合わせる(カメラの上下首振りまでは追わない)
     }
 
