@@ -4,6 +4,10 @@ public class PlayerPickup : MonoBehaviour
 {
     public Transform holdPoint;
 
+    [Header("ジョイント接続用のキネマティックアンカー")]
+    [Tooltip("空のGameObjectにRigidbody(IsKinematic=true, Colliderなし)を付けてここに設定")]
+    public Rigidbody holdAnchor;
+
     [Header("ジョイントの強さ調整")]
     public float positionSpring = 1000f;
     public float positionDamper = 100f;
@@ -11,12 +15,10 @@ public class PlayerPickup : MonoBehaviour
 
     private PickUpObject heldObject;
     private ConfigurableJoint joint;
-    private Rigidbody playerRb;
     private Collider playerCollider;
 
     void Start()
     {
-        playerRb = GetComponent<Rigidbody>();
         playerCollider = GetComponent<Collider>();
     }
 
@@ -24,10 +26,8 @@ public class PlayerPickup : MonoBehaviour
     {
         // holdPointはカメラ回転で毎フレーム動くので、接続先もFixedUpdateで追従させる
         // Updateだと廟がフレームずれが起きるため計算が不安定になる可能性がある。どんなマシンでも動くようにFixedUpdate:)
-        if (heldObject != null && joint != null)
-        {
-            joint.connectedAnchor = transform.InverseTransformPoint(holdPoint.position);
-        }
+        holdAnchor.MovePosition(holdPoint.position);
+        holdAnchor.MoveRotation(transform.rotation); // 回転はプレイヤー本体の向きに合わせる(カメラの上下首振りまでは追わない)
     }
 
     public void Pickup(PickUpObject obj) //オブジェクトを持ち上げる
@@ -63,7 +63,8 @@ public class PlayerPickup : MonoBehaviour
         **/
         // 持っているオブジェクトとプレイヤーをジョイントでつなぐ。
         joint = obj.gameObject.AddComponent<ConfigurableJoint>();
-        joint.connectedBody = playerRb;
+        // 前回はプレイヤー自身につけていたがそれだとジョイントの力をプレイヤー間で伝搬してしまっていた。
+        joint.connectedBody = holdAnchor; // そのためプレイヤー本体とは違うアンカーを一枚かませる。
 
         // Motionの設定(その軸方法にどれだけ動けるかを設定)
         joint.xMotion = ConfigurableJointMotion.Free; //(Free:完全に自由、位置はDriveで制御 - Driveは後述)
